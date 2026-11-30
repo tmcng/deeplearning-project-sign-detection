@@ -92,12 +92,12 @@ Ngẫu nhiên    & \textbf{78,5} & \textbf{72,8} & $+5{,}7$ \\
 Theo đường    & 62,9 & 69,9 & $-7{,}0$ \\
 \bottomrule
 \end{tabular}
-\caption{mAP@0.5 (\%) của thí nghiệm rò rỉ. Với cách chia ngẫu nhiên, 88\% ảnh val$'$ có khung hình liền kề nằm trong train$'$.}
+\caption{mAP@0.5 (\%) của thí nghiệm rò rỉ. Với cách chia ngẫu nhiên, mọi tuyến đường của val$'$ đều có trong train$'$, và 88\% ảnh val$'$ có ảnh liền số trên cùng tuyến đường nằm trong train$'$.}
 \label{tab:leakage}
 \end{table}
 
 Trên val$'$, mô hình chia ngẫu nhiên hơn mô hình chia theo đường 15,6 điểm. Trên cùng các tuyến đường mới, nó chỉ hơn 2,9 điểm.
-Vậy phần lớn khoảng cách trên val$'$ là ảo: 88\% ảnh val$'$ có một khung hình gần như giống hệt trong train$'$.
+Vậy phần lớn khoảng cách trên val$'$ là ảo. Với cách chia ngẫu nhiên, cả 28 tuyến đường của val$'$ đều có trong train$'$. Mô hình đã thấy đúng bối cảnh đó, và nhiều khả năng đã thấy chính những biển báo đó ở các khung hình khác. Đo độ giống bằng ảnh thu nhỏ, 60,7\% ảnh val$'$ có một ảnh gần giống trong train$'$, so với 44,6\% khi chia theo đường. Chỉ 0,9\% là ảnh trùng hoàn toàn, nên rò rỉ chủ yếu đến từ việc chung tuyến đường chứ không phải từ ảnh trùng.
 Nếu tin vào val$'$ chia ngẫu nhiên, ta đánh giá khả năng trên đường mới cao hơn thực tế 5,7 điểm.
 Phần hơn 2,9 điểm còn lại có thể vì mô hình chia ngẫu nhiên được thấy cả 28 tuyến đường, còn mô hình kia chỉ thấy 23.
 Thí nghiệm cũng cho thấy hai bộ 5 tuyến đường có thể chênh nhau tới 7 điểm (62,9 so với 69,9). Điều này giúp giải thích vì sao kết quả trên val và test của nhóm lệch nhau 5--6 điểm.

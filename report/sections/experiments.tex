@@ -23,7 +23,7 @@ Lớp nhiều nhất (\textit{Nguy hiểm}, 2.329 box) nhiều gấp 4,8 lần l
 Mỗi lớp đã gộp cả biến thể trái và phải, nên lật ngang ảnh không làm đổi lớp.
 
 \paragraph{Chia tập theo tuyến đường.}
-Ảnh là các khung hình liên tiếp trên 38 tuyến đường (trường \texttt{street\_id}). Nếu chia ngẫu nhiên theo ảnh, hai khung hình gần như giống hệt nhau có thể rơi vào cả train lẫn tập đánh giá.
+Ảnh được trích từ video quay trên 38 tuyến đường (trường \texttt{street\_id}). Nếu chia ngẫu nhiên theo ảnh, ảnh của cùng một tuyến đường (cùng bối cảnh, và nhiều khả năng cùng những biển báo được chụp lại ở nhiều khung hình) sẽ rơi vào cả train lẫn tập đánh giá.
 Vì vậy nhóm chia theo tuyến đường, tỉ lệ 70/15/15 (seed 42): mọi ảnh của một tuyến đường nằm trọn trong một tập. Các tuyến đường được phân tầng theo lớp hiếm nhất có trong tuyến, để lớp hiếm có mặt ở cả ba tập (Bảng~\ref{tab:split}).
 Mục~
 ef{sec:leakage} định lượng mức đánh giá quá cao nếu chia ngẫu nhiên.

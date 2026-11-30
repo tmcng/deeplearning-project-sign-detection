@@ -4,7 +4,7 @@
 
 Nếu chia ảnh ngẫu nhiên (không theo đường), tập val có còn đo đúng khả năng nhận biển trên đường mới không?
 
-Ảnh trong bộ dữ liệu là các khung hình liên tiếp quay trên cùng một con đường. Chia ngẫu nhiên thì hai khung hình gần như giống hệt nhau có thể rơi vào cả train lẫn val. Khi đó mô hình chỉ cần nhớ chứ không cần tổng quát hóa.
+Ảnh trong bộ dữ liệu được trích từ video quay trên cùng một con đường. Chia ngẫu nhiên thì ảnh của cùng một đường (cùng bối cảnh, nhiều khả năng cùng những biển báo được chụp lại ở nhiều khung hình) rơi vào cả train lẫn val. Khi đó mô hình được "thấy trước" bối cảnh và biển báo của tập đánh giá.
 
 ## Thiết kế (`experiments/leakage/make_leak_splits.py`, dữ liệu trong `data/leak/`)
 
@@ -18,7 +18,9 @@ Nếu chia ảnh ngẫu nhiên (không theo đường), tập val có còn đo �
 |---|---|---|
 | Train' | 1994 ảnh, 23 đường | 1994 ảnh, 28 đường |
 | Val' | 939 ảnh, 5 đường **không có trong train'** | 939 ảnh, 28 đường **đều có trong train'** |
-| Ảnh val' có khung hình liền kề trong train' | 0 / 939 | **827 / 939 (88.1%)** |
+| Ảnh val' có ảnh liền số (cùng đường) trong train' | 0 / 939 | **827 / 939 (88.1%)** |
+| Ảnh val' có ảnh gần giống trong train' (đo bằng ảnh thu nhỏ) | 44.6% | **60.7%** |
+| Ảnh val' trùng hoàn toàn với một ảnh train' | 0% | 0.9% |
 | Tập kiểm tra chung | 696 ảnh, 5 đường mới | giống hệt bên trái |
 
 - **Train:** `experiments/leakage/kaggle_leakage.ipynb`, Kaggle GPU.
@@ -41,7 +43,8 @@ Nếu chia ảnh ngẫu nhiên (không theo đường), tập val có còn đo �
 - **Chia ngẫu nhiên làm val đánh giá cao hơn thực tế.**
   - Trên val', mô hình `random` hơn mô hình `street` tới 15.6 điểm mAP@0.5.
   - Trên cùng tập đường mới, nó chỉ hơn 2.9 điểm.
-  - Vậy phần lớn khoảng cách trên val' là ảo, do 88% ảnh val' có khung hình gần như giống hệt trong train'.
+  - Vậy phần lớn khoảng cách trên val' là ảo. Với cách chia ngẫu nhiên, mọi tuyến đường của val' đều có trong train', nên mô hình đã thấy đúng bối cảnh và nhiều khả năng chính những biển báo đó.
+  - Lưu ý: ảnh liền số không phải lúc nào cũng gần giống nhau. Đo bằng ảnh thu nhỏ, chỉ 0.9% ảnh val' trùng hoàn toàn với ảnh train', và cả cách chia theo đường cũng có 44.6% ảnh val' "gần giống" một ảnh train' (ảnh đường phố vốn giống nhau). Rò rỉ chủ yếu đến từ việc chung tuyến đường, không phải từ ảnh trùng.
 - **Nếu tin val' ngẫu nhiên, ta đánh giá cao hơn 5.7 điểm** so với khả năng thật trên đường mới (78.5 so với 72.8).
 - **Phần hơn 2.9 điểm còn lại trên đường mới** có thể vì mô hình `random` được train trên cả 28 đường, còn mô hình `street` chỉ thấy 23 đường. Thấy nhiều đường hơn thì dữ liệu đa dạng hơn.
 - **Val' của `street` thấp hơn đường mới (62.9 so với 69.9).** Nghĩa là 5 đường trong val' khó hơn 5 đường trong tập kiểm tra chung. Mỗi tập chỉ có 5 đường, nên kết quả phụ thuộc nhiều vào việc đường nào rơi vào tập nào. Điều này nên ghi vào Limitations.
