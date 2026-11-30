@@ -7,13 +7,8 @@
 \section{Phân tích}
 \label{sec:analysis}
 
-Mục này dùng các mô hình cuối trên tập test (1.748 biển) để tách lỗi thành ba loại, theo cách ghép dự đoán với nhãn ở IoU $\geq 0{,}5$:
-\begin{itemize}
-\item \emph{bỏ sót}: không có dự đoán nào trùng biển;
-\item \emph{nhầm lớp}: dự đoán trùng biển nhưng sai lớp;
-\item \emph{báo nhầm nền}: dự đoán không trùng biển nào.
-\end{itemize}
-Ngưỡng độ tin cậy của mỗi mô hình được chọn sao cho F1 cao nhất, vì thang điểm tin cậy của YOLO và Faster R-CNN khác nhau. Phân tích trên tập val cho cùng các kết luận.
+Mục này dùng các mô hình cuối trên tập test (1.748 biển) và ghép dự đoán với nhãn ở IoU $\geq 0{,}5$ để tách lỗi thành ba loại: \emph{bỏ sót} (không dự đoán nào trùng biển), \emph{nhầm lớp} (trùng biển nhưng sai lớp) và \emph{báo nhầm nền} (dự đoán không trùng biển nào).
+Ngưỡng độ tin cậy của mỗi mô hình được chọn sao cho F1 cao nhất, vì thang điểm tin cậy của YOLO và Faster R-CNN khác nhau. Phân tích trên val cho cùng kết luận.
 
 \subsection{Lỗi chính là bỏ sót biển nhỏ}
 \label{sec:small}
@@ -41,12 +36,7 @@ Ba lớp này có cùng hình tròn, nền trắng, viền đỏ, chỉ khác h�
 Vì vậy, độ khó của một lớp phụ thuộc vào việc nó có giống lớp khác không, hơn là vào kích thước biển.
 Faster R-CNN nhầm nặng hơn hẳn: 28,4\% biển \textit{Cấm rẽ} bị gán sai lớp, chủ yếu thành \textit{Cấm còn lại}.
 
-Nhóm xem lại bằng mắt cả 33 trường hợp nhầm lớp của YOLOv8s 1280:
-\begin{itemize}
-\item Ít nhất 7 trường hợp là \emph{nhãn sai, mô hình đúng}: biển ``50'' và ``80'' bị ghi \textit{Cấm còn lại}, biển hạn chế tải trọng ``10T'' bị ghi \textit{Giới hạn tốc độ}, biển tam giác cảnh báo bị ghi \textit{Hiệu lệnh}.
-\item 4 trường hợp là lỗi rõ ràng của mô hình, ví dụ biển cấm rẽ rõ nét bị đoán thành \textit{Giới hạn tốc độ}.
-\item Khoảng 19 trường hợp còn lại quá nhỏ hoặc quá mờ để người xem phân xử.
-\end{itemize}
+Nhóm xem lại bằng mắt cả 33 trường hợp nhầm lớp của YOLOv8s 1280. Ít nhất 7 trường hợp là \emph{nhãn sai, mô hình đúng}: biển ``50'' và ``80'' bị ghi \textit{Cấm còn lại}, biển hạn chế tải trọng ``10T'' bị ghi \textit{Giới hạn tốc độ}, biển tam giác cảnh báo bị ghi \textit{Hiệu lệnh}. 4 trường hợp là lỗi rõ ràng của mô hình (ví dụ biển cấm rẽ rõ nét bị đoán thành \textit{Giới hạn tốc độ}); khoảng 19 trường hợp còn lại quá nhỏ hoặc quá mờ để người xem phân xử.
 
 \subsection{Một phần ``báo nhầm nền'' là biển thiếu nhãn}
 \label{sec:missing-labels}
@@ -105,11 +95,9 @@ Thí nghiệm cũng cho thấy hai bộ 5 tuyến đường có thể chênh nha
 \subsection{Thí nghiệm: xử lý mất cân bằng lớp}
 \label{sec:imbalance}
 
-Mục~\ref{sec:confusion} cho thấy các lớp ít mẫu (\textit{Cấm rẽ}, \textit{Giới hạn tốc độ}) cũng là các lớp hay bị nhầm. Nhóm thử hai cách cân bằng lớp trên cấu hình YOLOv8s 1280, mỗi cách chỉ thay đổi đúng một yếu tố:
-\begin{itemize}
-\item \textbf{Repeat Factor Sampling} (RFS) \citep{gupta2019lvis}: lặp lại các ảnh chứa lớp hiếm với hệ số $r_c = \max(1, \sqrt{t/f_c})$, trong đó $f_c$ là tỉ lệ ảnh có lớp $c$ và $t = 0{,}3$. Cách này giảm tỉ lệ số box lớp nhiều nhất / ít nhất từ 4,4 xuống 2,9.
-\item \textbf{Trọng số lớp} trong loss phân loại, tỉ lệ với $(1/n_c)^{0{,}5}$, trong đó $n_c$ là số box của lớp $c$ (tham số \texttt{cls\_pw} của Ultralytics).
-\end{itemize}
+Mục~\ref{sec:confusion} cho thấy các lớp ít mẫu (\textit{Cấm rẽ}, \textit{Giới hạn tốc độ}) cũng là các lớp hay bị nhầm. Nhóm thử hai cách cân bằng lớp trên cấu hình YOLOv8s 1280, mỗi cách chỉ thay đổi đúng một yếu tố.
+(i) \textbf{Repeat Factor Sampling} (RFS) \citep{gupta2019lvis}: lặp lại ảnh chứa lớp hiếm với hệ số $r_c = \max(1, \sqrt{t/f_c})$, trong đó $f_c$ là tỉ lệ ảnh có lớp $c$ và $t = 0{,}3$; tỉ lệ số box lớp nhiều nhất / ít nhất giảm từ 4,4 xuống 2,9.
+(ii) \textbf{Trọng số lớp} trong loss phân loại, tỉ lệ với $(1/n_c)^{0{,}5}$ với $n_c$ là số box của lớp $c$ (tham số \texttt{cls\_pw} của Ultralytics).
 
 \begin{table}[t]
 \centering
@@ -129,14 +117,10 @@ Nhầm trong nhóm tròn đỏ & \textbf{47} & 56 & 50 \\
 \label{tab:imbalance}
 \end{table}
 
-Cả hai cách đều \emph{không} cải thiện các lớp hiếm (Bảng~\ref{tab:imbalance}). Có bốn nguyên nhân:
-\begin{enumerate}
-\item \textbf{Lỗi chỉ bị chuyển chỗ, không mất đi.} Tổng số lần nhầm trong nhóm tròn đỏ không giảm (47 tăng lên 56 và 50).
-  Với trọng số lớp, \textit{Cấm rẽ} được nhận đúng thêm 3 biển, nhưng số dự đoán \textit{Cấm rẽ} sai tăng từ 9 lên 17. \textit{Giới hạn tốc độ} bị kéo sang \textit{Cấm rẽ} nhiều hơn, nên AP của nó giảm 6,1 điểm.
-  Trọng số chỉ dịch ranh giới quyết định giữa các lớp trông giống nhau, chứ không giúp phân biệt chúng tốt hơn.
-\item \textbf{Lặp ảnh thì lặp luôn lớp gây nhầm.} 49\% ảnh có \textit{Giới hạn tốc độ} cũng có \textit{Cấm còn lại}, trong khi tỉ lệ chung chỉ 25\%. Vì vậy RFS lặp chính lớp mà \textit{Giới hạn tốc độ} hay bị nhầm sang.
-\item \textbf{Nhầm lớp không phải lỗi chính.} Chỉ 3,2\% biển bị nhầm lớp, trong khi 16,7\% bị bỏ sót (Mục~\ref{sec:small}). Cân bằng lớp không làm recall biển nhỏ tăng.
-\item \textbf{Mức mất cân bằng vừa phải} (4,4 lần). RFS được thiết kế cho dữ liệu đuôi dài, nơi lớp hiếm ít hơn hàng trăm lần.
-\end{enumerate}
+Cả hai cách đều \emph{không} cải thiện các lớp hiếm (Bảng~\ref{tab:imbalance}), vì bốn nguyên nhân.
+(1) \textbf{Lỗi chỉ bị chuyển chỗ, không mất đi:} tổng số lần nhầm trong nhóm tròn đỏ không giảm (47 lên 56 và 50). Với trọng số lớp, \textit{Cấm rẽ} được nhận đúng thêm 3 biển, nhưng số dự đoán \textit{Cấm rẽ} sai tăng từ 9 lên 17, kéo biển \textit{Giới hạn tốc độ} sang \textit{Cấm rẽ}, nên AP của lớp này giảm 6,1 điểm. Trọng số chỉ dịch ranh giới quyết định giữa các lớp trông giống nhau, không giúp phân biệt chúng tốt hơn.
+(2) \textbf{Lặp ảnh thì lặp luôn lớp gây nhầm:} 49\% ảnh có \textit{Giới hạn tốc độ} cũng có \textit{Cấm còn lại} (tỉ lệ chung chỉ 25\%), nên RFS lặp chính lớp mà \textit{Giới hạn tốc độ} hay bị nhầm sang.
+(3) \textbf{Nhầm lớp không phải lỗi chính:} chỉ 3,2\% biển bị nhầm lớp, trong khi 16,7\% bị bỏ sót (Mục~\ref{sec:small}); cân bằng lớp không làm recall biển nhỏ tăng.
+(4) \textbf{Mức mất cân bằng vừa phải} (4,4 lần), trong khi RFS được thiết kế cho dữ liệu đuôi dài, nơi lớp hiếm ít hơn hàng trăm lần.
 Không thấy dấu hiệu học thuộc do lặp ảnh: loss phân loại trên val vẫn giảm tới epoch cuối.
 Với nhầm lẫn giữa các lớp tròn viền đỏ, cách hợp lý hơn là cho mô hình nhìn rõ phần giữa biển (độ phân giải cao hơn, hoặc phân loại lại vùng cắt quanh biển) và sửa nhãn sai (Mục~\ref{sec:confusion}).

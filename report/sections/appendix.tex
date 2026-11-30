@@ -40,3 +40,26 @@ mAP@0.5 & 61,7 & 82,2 & 83,9 & 64,8 & 75,2 \\
 \caption{AP50 (\%) theo lớp trên val. Y640, Y1280: YOLOv8s ở imgsz 640 và 1280; Y-ô: YOLOv8s cắt ô + SAHI; F01, F03: Faster R-CNN exp01 và exp03. In đậm là giá trị cao nhất mỗi dòng.}
 \label{tab:per-class-val}
 \end{table}
+
+\section{AP50 theo lớp trên tập test}
+\label{app:per-class-test}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrccc}
+\toprule
+Lớp & Biển & 1280 & Cắt ô+SAHI & FRCNN \\
+\midrule
+Cấm ngược chiều & 253 & 84,7 & \textbf{86,8} & 84,2 \\
+Cấm dừng và đỗ  & 209 & 87,9 & \textbf{90,1} & 82,7 \\
+Cấm rẽ          &  81 & \textbf{64,6} & 58,9 & 54,4 \\
+Giới hạn tốc độ &  79 & \textbf{65,4} & 61,7 & 58,4 \\
+Cấm còn lại     & 176 & 70,0 & \textbf{75,1} & 49,9 \\
+Nguy hiểm       & 690 & 87,6 & \textbf{89,1} & 81,1 \\
+Hiệu lệnh       & 260 & 77,5 & \textbf{85,3} & 74,7 \\
+\bottomrule
+\end{tabular}
+\caption{AP50 (\%) theo lớp trên test. 1280, Cắt ô+SAHI: YOLOv8s; FRCNN: Faster R-CNN exp03.}
+\label{tab:per-class-test}
+\end{table}
