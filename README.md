@@ -14,11 +14,11 @@ Chấm bằng `pycocotools` trên tập test (871 ảnh, 5 tuyến đường mô
 
 **Video demo nhận diện biển báo — YOLO**
 
-<video src="demo_rtsp_live_yolo/yolo1.mp4" controls muted playsinline width="800">
-  <a href="demo_rtsp_live_yolo/yolo1.mp4">Xem video demo YOLO</a>
+<video src="reports/yolo_demo/yolo1.mp4" controls muted playsinline width="800">
+  <a href="reports/yolo_demo/yolo1.mp4">Xem video demo YOLO</a>
 </video>
 
-[▶ Mở video demo YOLO](demo_rtsp_live_yolo/yolo1.mp4)
+[▶ Mở video demo YOLO](reports/yolo_demo/yolo1.mp4)
 
 - YOLOv8s 1280 hơn Faster R-CNN 7.5 điểm mAP@0.5. Khoảng tin cậy 95% bootstrap là [4.5, 10.2], tức có ý nghĩa thống kê.
 - Cắt ô + SAHI hơn 1280 1.3 điểm, nhưng chênh lệch này không có ý nghĩa thống kê.
@@ -45,8 +45,10 @@ Chấm bằng `pycocotools` trên tập test (871 ảnh, 5 tuyến đường mô
 │   ├── train_yolov8.py      Train (640, 1280, P2, --cls-pw, W&B)
 │   ├── predict_yolo.py      Xuất dự đoán ra COCO JSON (thường hoặc SAHI) rồi chấm
 │   ├── tile_yolo_dataset.py Cắt ảnh thành ô 640×640 để train
+│   ├── plot_yolo_charts.py  Vẽ biểu đồ so sánh các cấu hình YOLO vào reports/yolo_charts/
 │   └── notebooks/           Notebook chạy trọn gói trên Kaggle/Colab
-├── faster_rcnn/             (C) Faster R-CNN ResNet50-FPN: train.py, predict.py, configs/ (xem README riêng)
+├── faster_rcnn/             (C) Faster R-CNN ResNet50-FPN: train.py, predict.py, engine.py, cli.py,
+│                            configs/, notebooks/ (xem README riêng)
 ├── streaming/               (C) Suy luận thời gian thực trên video, ONNX, tracker (xem README riêng)
 ├── experiments/             Thí nghiệm phân tích (A), mỗi thư mục có README mô tả thiết kế và kết quả
 │   ├── leakage/             Rò rỉ dữ liệu: chia ngẫu nhiên và chia theo tuyến đường
@@ -57,11 +59,13 @@ Chấm bằng `pycocotools` trên tập test (871 ảnh, 5 tuyến đường mô
 │   ├── errors/              Phân tích lỗi từng mô hình + phan_tich_loi.md (tổng hợp)
 │   ├── eda/, eda_dedup/     Thống kê dữ liệu trước và sau khi gộp box trùng
 │   ├── eval_leak/, imbalance/   Kết quả hai thí nghiệm phân tích
-│   └── latency_fps/         Đo tốc độ YOLO và Faster R-CNN
+│   ├── latency_fps/         Đo tốc độ YOLO và Faster R-CNN
+│   ├── yolo_charts/         Biểu đồ so sánh các cấu hình YOLO (đường huấn luyện, AP theo lớp)
+│   └── yolo_demo/           Video demo YOLO trên luồng RTSP + log từng khung hình
 ├── report/                  Báo cáo cuối, tự chứa, tải thẳng lên Overleaf (compiler XeLaTeX)
 │   ├── main.tex             Trang chính: tóm tắt + \input các mục
 │   ├── sections/            intro, related, method, experiments, analysis, realtime, conclusion,
-│   │                        limitations, contributions
+│   │                        limitations, contributions, ai_usage, appendix
 │   ├── figures/             Hình (PDF), tạo bằng evaluation/make_report_figures.py
 │   └── custom.bib, acl.sty, acl_natbib.bst
 └── tests/                   Kiểm thử cho streaming

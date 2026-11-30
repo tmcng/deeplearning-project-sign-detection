@@ -1,0 +1,42 @@
+% ------------------------------------------------
+% PHỤ LỤC (tùy chọn, không tính vào 8 trang). Ghép sau \bibliography bằng \appendix \input{sections/appendix}
+% Bảng A.2 sinh tự động từ reports/eval/*.json
+% ------------------------------------------------
+
+\section{Đường huấn luyện YOLOv8s}
+\label{app:curves}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/yolo_training_curves.png}
+\caption{Chỉ số trên val theo từng epoch của ba cấu hình YOLOv8s, lấy từ log huấn luyện (chấm nội bộ của Ultralytics, chấm điểm \emph{không} dùng SAHI).
+Cấu hình cắt ô được chấm trên ảnh nguyên ở kích thước 640, nên đường của nó thấp hơn kết quả cuối trong Bảng~\ref{tab:results}, vốn dùng suy luận SAHI.
+Dấu chấm tròn trên mỗi đường đánh dấu epoch tốt nhất. Đường mAP của cấu hình 1280 gần như phẳng sau khoảng epoch 30.}
+\label{fig:curves}
+\end{figure*}
+
+\section{AP50 theo lớp trên tập val}
+\label{app:per-class-val}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lccccc}
+\toprule
+Lớp & Y640 & Y1280 & Y-ô & F01 & F03 \\
+\midrule
+Cấm ngược chiều & 68,2 & \textbf{89{,}2} & 86,4 & 70,4 & 79,8 \\
+Cấm dừng và đỗ & 77,2 & 92,0 & \textbf{93{,}3} & 80,8 & 86,8 \\
+Cấm rẽ & 52,7 & 75,0 & \textbf{80{,}6} & 45,8 & 60,3 \\
+Giới hạn tốc độ & 49,5 & 77,7 & \textbf{77{,}9} & 64,0 & 76,4 \\
+Cấm còn lại & 55,0 & 75,4 & \textbf{80{,}3} & 55,0 & 67,1 \\
+Nguy hiểm & 74,2 & 87,6 & \textbf{88{,}2} & 76,6 & 80,4 \\
+Hiệu lệnh & 54,9 & 78,6 & \textbf{80{,}7} & 61,3 & 75,6 \\
+\midrule
+mAP@0.5 & 61,7 & 82,2 & 83,9 & 64,8 & 75,2 \\
+\bottomrule
+\end{tabular}
+\caption{AP50 (\%) theo lớp trên val. Y640, Y1280: YOLOv8s ở imgsz 640 và 1280; Y-ô: YOLOv8s cắt ô + SAHI; F01, F03: Faster R-CNN exp01 và exp03. In đậm là giá trị cao nhất mỗi dòng.}
+\label{tab:per-class-val}
+\end{table}
