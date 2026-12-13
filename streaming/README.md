@@ -38,6 +38,8 @@ streaming/
 ├── inference.py          # Production CLI Entrypoint (python -m streaming.inference)
 ├── __main__.py           # Package-level executable (python -m streaming)
 ├── demo.py               # Backward-compatibility wrapper (python -m streaming.demo)
+├── mediamtx.yml          # Cấu hình MediaMTX mẫu cho mô phỏng RTSP/TCP (không commit binary)
+├── rtsp_publisher.py     # Script FFmpeg stream-copy phát video MP4 qua RTSP/TCP
 └── README.md             # Tài liệu đặc tả kỹ thuật
 ```
 
@@ -245,15 +247,24 @@ Backend ONNX Runtime tự động ưu tiên: `TensorrtExecutionProvider` ➔ `CU
 
 ### Chạy suy luận YOLO với TensorRT Engine (`.engine`):
 ```powershell
-# Chạy trực tiếp qua streaming demo:
-python -m streaming.demo `
+# Chạy trực tiếp qua streaming.inference (hoặc streaming.demo):
+python -m streaming.inference `
   --model yolo `
-  --weights faster_rcnn/checkpoints/best.engine `
+  --weights faster_rcnn/checkpoints/to_tensorrt/yolo_960.engine `
   --source data/DashCam/video_da_cat.mp4 `
   --device cuda:0 `
-  --output-dir demo_yolo_trt
+  --imgsz 960 `
+  --conf 0.4 `
+  --roi-preset right `
+  --track `
+  --fp16 `
+  --output-dir demo_yolo_trt960
 ```
-*(Cách xuất file `.engine` từ checkpoint YOLO: `yolo export model=faster_rcnn/checkpoints/best.pt format=engine device=0`)*
+*(Nếu dùng engine 1280: `--weights faster_rcnn/checkpoints/to_tensorrt/model_1280.engine --imgsz 1280`. Cách xuất file `.engine` từ checkpoint YOLO: `yolo export model=faster_rcnn/checkpoints/best.pt format=engine imgsz=960 half=True device=0`. Lưu ý file `.engine` phụ thuộc kiến trúc GPU và phiên bản CUDA/TensorRT nên có thể cần build lại trên máy chạy thực tế).*
+
+**Kết quả tham chiếu trên Kaggle NVIDIA Tesla T4 (video 1280×720, ~30 FPS):**
+- **MP4 (~5400 frame):** TensorRT FP16 `imgsz=1280` đạt `75.30` Infer FPS (`66.88` Pipeline FPS); TensorRT FP16 `imgsz=960` đạt **`118.60` Infer FPS** (**`99.31` Pipeline FPS**).
+- **RTSP 300 frame (290 measured, `imgsz=960`):** đạt **`84.68` Infer FPS** và **`31.62` Pipeline FPS** (bám nhịp phát ~30 FPS của nguồn RTSP).
 
 ### 💡 Tại sao TensorRT Engine (.engine) không áp dụng trực tiếp được cho Faster R-CNN?
 * **Kiến trúc Two-Stage phức tạp và luồng điều khiển động (Data-dependent dynamic control flow):** Faster R-CNN chứa tầng RPN (Region Proposal Network) sinh ra số lượng hộp ứng viên biến thiên liên tục tùy vào độ phức tạp của từng khung hình. Sau đó là các phép toán hình học động (`RoIAlign` / `RoIPooling`) và thuật toán lọc trùng lặp đa lớp `batched_nms` viết bằng các custom C++ kernel của `torchvision`.
@@ -267,20 +278,37 @@ python -m streaming.demo `
 
 Dành cho kịch bản kiểm tra khả năng truyền dẫn mạng thời gian thực qua giao thức RTSP:
 
-1. **Terminal 1 - Khởi động RTSP Server:**
+1. **Terminal 1 - Khởi động RTSP Server (dùng cấu hình TCP mẫu `streaming/mediamtx.yml`):**
    ```powershell
-   D:\Downloads\mediamtx_v1.21.3_windows_amd64\mediamtx.exe
+   D:\Downloads\mediamtx_v1.21.3_windows_amd64\mediamtx.exe streaming/mediamtx.yml
    ```
 
-2. **Terminal 2 - Phát lặp video qua RTSP:**
+2. **Terminal 2 - Phát lặp video qua RTSP/TCP (stream copy, không encode lại CPU):**
    ```powershell
-   ffmpeg -re -stream_loop -1 -i data/DashCam/video_da_cat.mp4 -c copy -f rtsp rtsp://127.0.0.1:8554/live/traffic
+   python -m streaming.rtsp_publisher --input data/DashCam/video_da_cat.mp4 --url rtsp://127.0.0.1:8554/live/traffic
    ```
+   *(Hoặc chạy trực tiếp FFmpeg: `ffmpeg -re -stream_loop -1 -i data/DashCam/video_da_cat.mp4 -map 0:v:0 -an -c:v copy -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/live/traffic`)*
 
-3. **Terminal 3 - Chạy hệ thống suy luận thời gian thực với mô hình ONNX:**
+3. **Terminal 3 - Chạy hệ thống suy luận thời gian thực:**
+   * **Với YOLOv8s TensorRT FP16 (khuyến nghị khi đã build `.engine`):**
+     ```powershell
+     python -m streaming.inference `
+       --model yolo `
+       --weights faster_rcnn/checkpoints/to_tensorrt/yolo_960.engine `
+       --source rtsp://127.0.0.1:8554/live/traffic `
+       --device cuda:0 `
+       --imgsz 960 `
+       --conf 0.4 `
+       --roi-preset right `
+       --track `
+       --fp16 `
+       --read-timeout-ms 10000 `
+       --latest-frame `
+       --output-dir demo_rtsp_trt960
+     ```
    * **Với Faster R-CNN (Chạy qua ONNX Runtime - DirectML / CUDA):**
      ```powershell
-     python -m streaming.demo `
+     python -m streaming.inference `
        --model onnx `
        --weights faster_rcnn/checkpoints/to_onnx/fasterrcnn_fpn_aug.onnx `
        --source rtsp://127.0.0.1:8554/live/traffic `
@@ -290,7 +318,7 @@ Dành cho kịch bản kiểm tra khả năng truyền dẫn mạng thời gian 
      ```
    * **Với YOLO (Chạy qua YOLO ONNX Engine):**
      ```powershell
-     python -m streaming.demo `
+     python -m streaming.inference `
        --model yolo `
        --weights faster_rcnn/checkpoints/to_onnx/yolo.onnx `
        --source rtsp://127.0.0.1:8554/live/traffic `
@@ -299,7 +327,7 @@ Dành cho kịch bản kiểm tra khả năng truyền dẫn mạng thời gian 
        --output-dir demo_rtsp_live_yolo
      ```
 
-   > 💡 **Ghi chú:** Khi chạy với RTSP stream thực tế, sử dụng định dạng **ONNX** là phương án tối ưu nhất vì mô hình đã được tối ưu hóa đồ thị tính toán, không cần nạp PyTorch config cồng kềnh, giúp giảm thiểu tối đa độ trễ (latency) và hiện tượng drop frame qua đường truyền mạng. (Nếu muốn kiểm thử với checkpoint PyTorch gốc, bạn có thể truyền `--weights faster_rcnn/checkpoints/fasterrcnn_fpn_aug_best.zip` kèm `--config`).
+   > 💡 **Ghi chú về độ trễ & buffering:** Ở chế độ đọc tuần tự mặc định, nếu consumer xử lý chậm hơn tốc độ nguồn (~30 FPS), hàng đợi RTSP sẽ tích lũy frame cũ (trong stress test ~10 FPS trên Kaggle, độ tuổi frame tăng từ `0.94s` lên `7.61s` sau 100 frame). Thêm cờ **`--latest-frame`** để bật luồng đọc nền liên tục giữ frame mới nhất và bỏ frame cũ (số frame bị bỏ được ghi trong `summary.json` qua trường `dropped_frames`).
 
 ---
 
@@ -310,16 +338,20 @@ Dành cho kịch bản kiểm tra khả năng truyền dẫn mạng thời gian 
 | `--model` | *(bắt buộc)* | Loại kiến trúc: `faster-rcnn`, `yolo`, hoặc `onnx` |
 | `--weights` | *(bắt buộc)* | Đường dẫn file trọng số: `.zip`, `.pth`, `.pt`, `.onnx`, `.engine` |
 | `--config` | `None` | File cấu hình YAML bắt buộc đối với Faster R-CNN |
-| `--source` | `rtsp://...` | Nguồn video: file `.mp4` cục bộ hoặc URL luồng `rtsp://` |
+| `--source` | `rtsp://localhost:8554/live/traffic` | Nguồn video: file `.mp4` cục bộ hoặc URL luồng `rtsp://` |
 | `--device` | `cpu` | Thiết bị chạy: `cpu` hoặc `cuda:0` |
+| `--imgsz` | `1280` | Kích thước ảnh đầu vào cho mô hình YOLO (`640`, `960`, `1280`...) |
 | `--fp16` | `False` | Bật bán chính xác Half-Precision (FP16 AMP) kích hoạt Tensor Cores |
 | `--compile` | `False` | Bật JIT Graph Compilation của PyTorch 2.x (`torch.compile`) |
-| `--roi-preset` | `none` | Chọn vùng cắt tối ưu: `right` (quét lề phải) hoặc `hood-cut` (bỏ ca-pô) |
+| `--roi-preset` | `right` | Chọn vùng cắt tối ưu: `none`, `right` (quét lề phải) hoặc `hood-cut` (bỏ ca-pô) |
 | `--roi` | `None` | Tùy chỉnh vùng cắt tự do: `x1 y1 x2 y2` (dải giá trị `0.0` đến `1.0`) |
 | `--track` | `False` | Bật thuật toán gán ID bám đuôi đối tượng (IoU Tracking) |
 | `--save-video` | `False` | Ghi luồng kết quả ra file `demo.mp4` trong thư mục đầu ra |
 | `--headless` | `False` | Tắt cửa sổ giao diện OpenCV (bắt buộc khi chạy trên Colab/Kaggle) |
-| `--conf` | `0.3` | Ngưỡng tin cậy confidence threshold để lọc bounding box |
+| `--conf` | `0.5` | Ngưỡng tin cậy confidence threshold để lọc bounding box |
 | `--max-frames` | `300` | Số khung hình tối đa xử lý |
 | `--warmup` | `10` | Số khung hình khởi động loại trừ khỏi thống kê đo đạc |
-| `--output-dir` | *(bắt buộc)* | Thư mục lưu kết quả (bắt buộc là thư mục mới hoặc rỗng để bảo toàn log) |
+| `--read-timeout-ms` | `5000` | Thời gian chờ đọc luồng mạng (ms) |
+| `--threads` | `4` | Số luồng CPU tối đa cho PyTorch |
+| `--latest-frame` | `False` | Đọc nền liên tục và chỉ giữ frame mới nhất (bỏ frame cũ bị tồn đọng) |
+| `--output-dir` | `None` | Thư mục lưu kết quả (phải mới hoặc rỗng; bỏ qua nếu chỉ muốn xem trực tiếp mà không tạo thư mục/log) |

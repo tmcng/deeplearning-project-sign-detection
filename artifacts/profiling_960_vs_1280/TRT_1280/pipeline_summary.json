@@ -1,0 +1,61 @@
+{
+  "Capture": {
+    "mean_ms": 1.0775637800331122,
+    "median_ms": 1.064371999746072,
+    "p95_ms": 1.2147015003847628,
+    "min_ms": 0.8183919999282807,
+    "max_ms": 3.464870000243536,
+    "samples": 300
+  },
+  "ROI": {
+    "mean_ms": 0.011179663300329898,
+    "median_ms": 0.010073499652207829,
+    "p95_ms": 0.014112850067249386,
+    "min_ms": 0.008108000656648073,
+    "max_ms": 0.062262000028567854,
+    "samples": 300
+  },
+  "YOLO": {
+    "mean_ms": 15.218869166683362,
+    "median_ms": 15.164973500304768,
+    "p95_ms": 16.39982059959948,
+    "min_ms": 14.006495000103314,
+    "max_ms": 18.20960999975796,
+    "samples": 300
+  },
+  "Coordinate Mapping": {
+    "mean_ms": 0.0016291199820746745,
+    "median_ms": 0.0022460003492597025,
+    "p95_ms": 0.0029590501071652398,
+    "min_ms": 0.0003909999577444978,
+    "max_ms": 0.011125000128231477,
+    "samples": 300
+  },
+  "Tracking": {
+    "mean_ms": 0.012302146678848658,
+    "median_ms": 0.014927999927749624,
+    "p95_ms": 0.01992409997910727,
+    "min_ms": 0.004787000762007665,
+    "max_ms": 0.04168499981460627,
+    "samples": 300
+  },
+  "Rendering": {
+    "mean_ms": 1.0304249233468,
+    "median_ms": 1.0345989999223093,
+    "p95_ms": 1.112300650038378,
+    "min_ms": 0.8992339999167598,
+    "max_ms": 1.34627600073145,
+    "samples": 300
+  },
+  "Total": {
+    "mean_ms": 17.351968800024526,
+    "median_ms": 17.278510000323877,
+    "p95_ms": 18.662131000428417,
+    "min_ms": 15.855531999477535,
+    "max_ms": 20.477948999541695,
+    "samples": 300
+  },
+  "pipeline_fps_estimate": 57.630347975186915,
+  "frames_measured": 300,
+  "note": "Sequential pipeline profiling with GPU synchronization. Total includes capture, ROI, inference, tracking and rendering. This FPS estimate is not the same as a separate end-to-end benchmark."
+}

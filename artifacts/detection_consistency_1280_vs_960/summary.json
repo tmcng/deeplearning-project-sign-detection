@@ -1,0 +1,62 @@
+{
+  "configuration": {
+    "video": "/kaggle/input/datasets/hpwj123/video2/video_da_cat.mp4",
+    "engine_1280": "/kaggle/working/engine_1280/model_1280.engine",
+    "engine_960": "/kaggle/working/yolo_960_fp16.engine",
+    "sampled_frames": 298,
+    "base_conf": 0.4,
+    "high_conf": 0.7,
+    "iou_threshold": 0.5,
+    "roi": [
+      0.35,
+      0.0,
+      1.0,
+      0.75
+    ],
+    "matching": "greedy_one_to_one_same_class"
+  },
+  "all_detections": {
+    "frames": 298,
+    "both_empty_frames": 246,
+    "active_frames": 52,
+    "total_detections_1280": 74,
+    "total_detections_960": 73,
+    "matched_boxes": 69,
+    "unmatched_1280": 5,
+    "unmatched_960": 4,
+    "unmatched_total": 9,
+    "global_count_ratio": 0.9864864864864865,
+    "mean_count_agreement": 0.9854586129753916,
+    "mean_matched_coverage": 0.9848993288590604,
+    "mean_matched_jaccard": 0.9846596356663472,
+    "active_mean_count_agreement": 0.9166666666666666,
+    "active_mean_matched_coverage": 0.9134615384615384,
+    "global_matched_coverage": 0.8961038961038961,
+    "global_matched_jaccard": 0.8846153846153846,
+    "mean_iou_matched": 0.9056133170058762,
+    "frames_different_counts": 6,
+    "frames_unmatched": 6
+  },
+  "high_confidence": {
+    "frames": 298,
+    "both_empty_frames": 254,
+    "active_frames": 44,
+    "total_detections_1280": 62,
+    "total_detections_960": 61,
+    "matched_boxes": 56,
+    "unmatched_1280": 6,
+    "unmatched_960": 5,
+    "unmatched_total": 11,
+    "global_count_ratio": 0.9838709677419355,
+    "mean_count_agreement": 0.9817114093959732,
+    "mean_matched_coverage": 0.9799217002237136,
+    "mean_matched_jaccard": 0.9790268456375839,
+    "active_mean_count_agreement": 0.8761363636363636,
+    "active_mean_matched_coverage": 0.8640151515151515,
+    "global_matched_coverage": 0.8615384615384616,
+    "global_matched_jaccard": 0.835820895522388,
+    "mean_iou_matched": 0.9204559358102935,
+    "frames_different_counts": 7,
+    "frames_unmatched": 8
+  }
+}

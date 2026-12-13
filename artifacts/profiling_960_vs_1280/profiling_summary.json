@@ -1,0 +1,285 @@
+{
+  "configuration": {
+    "video": "/kaggle/input/datasets/hpwj123/video2/video_da_cat.mp4",
+    "gpu": "Tesla T4",
+    "max_measured_frames": 300,
+    "warmup": 10,
+    "confidence": 0.4,
+    "roi": [
+      0.35,
+      0.0,
+      1.0,
+      0.75
+    ],
+    "internal_runs": 100,
+    "preprocessing_runs": 100
+  },
+  "results": {
+    "TRT_960": {
+      "engine": "/kaggle/working/yolo_960_fp16.engine",
+      "imgsz": 960,
+      "pipeline": {
+        "Capture": {
+          "mean_ms": 1.0340159399735664,
+          "median_ms": 1.0129235001841153,
+          "p95_ms": 1.2292642003103538,
+          "min_ms": 0.7652359990970581,
+          "max_ms": 1.9664999999804422,
+          "samples": 300
+        },
+        "ROI": {
+          "mean_ms": 0.010863106693553467,
+          "median_ms": 0.009533499451208627,
+          "p95_ms": 0.014270150495576691,
+          "min_ms": 0.007652000022062566,
+          "max_ms": 0.053513999773713294,
+          "samples": 300
+        },
+        "YOLO": {
+          "mean_ms": 10.46650061666393,
+          "median_ms": 10.279650999564183,
+          "p95_ms": 12.06613099980132,
+          "min_ms": 9.194790000037756,
+          "max_ms": 14.470248000179708,
+          "samples": 300
+        },
+        "Coordinate Mapping": {
+          "mean_ms": 0.0015047899887576932,
+          "median_ms": 0.0007189996722445358,
+          "p95_ms": 0.002827049684128724,
+          "min_ms": 0.0003619998096837662,
+          "max_ms": 0.01786699976946693,
+          "samples": 300
+        },
+        "Tracking": {
+          "mean_ms": 0.010881980015255976,
+          "median_ms": 0.009991500064643333,
+          "p95_ms": 0.01893004991870839,
+          "min_ms": 0.004354000338935293,
+          "max_ms": 0.03788800040638307,
+          "samples": 300
+        },
+        "Rendering": {
+          "mean_ms": 1.003924019993671,
+          "median_ms": 0.9917450001921679,
+          "p95_ms": 1.1168008001277485,
+          "min_ms": 0.8073290000538691,
+          "max_ms": 1.4921270003469544,
+          "samples": 300
+        },
+        "Total": {
+          "mean_ms": 12.527690453328736,
+          "median_ms": 12.35106949980036,
+          "p95_ms": 14.235758399945553,
+          "min_ms": 11.084476999712933,
+          "max_ms": 16.38550400002714,
+          "samples": 300
+        },
+        "pipeline_fps_estimate": 79.82317281269428,
+        "frames_measured": 300,
+        "note": "Sequential pipeline profiling with GPU synchronization. Total includes capture, ROI, inference, tracking and rendering. This FPS estimate is not the same as a separate end-to-end benchmark."
+      },
+      "internal": {
+        "preprocess": {
+          "mean_ms": 2.7548820600259205,
+          "median_ms": 2.734557999701792,
+          "p95_ms": 2.935115800210042,
+          "min_ms": 2.498183000170684,
+          "max_ms": 4.123257000173908,
+          "samples": 100
+        },
+        "inference": {
+          "mean_ms": 5.125691469966114,
+          "median_ms": 5.139119499744993,
+          "p95_ms": 5.217858749892912,
+          "min_ms": 4.944774000250618,
+          "max_ms": 5.415433999587549,
+          "samples": 100
+        },
+        "postprocess": {
+          "mean_ms": 0.4912643199804734,
+          "median_ms": 0.479320499835012,
+          "p95_ms": 0.6060414004878112,
+          "min_ms": 0.3720069998962572,
+          "max_ms": 0.7673499994780286,
+          "samples": 100
+        }
+      },
+      "preprocessing": {
+        "LetterBox": {
+          "mean_ms": 1.7255027499959397,
+          "median_ms": 1.6973454999060777,
+          "p95_ms": 1.9273093007996065,
+          "min_ms": 1.5283029997590347,
+          "max_ms": 2.6650329991753097,
+          "samples": 100
+        },
+        "BGR_RGB_HWC_CHW": {
+          "mean_ms": 2.1511730800466466,
+          "median_ms": 2.0991500000491214,
+          "p95_ms": 2.265484350255065,
+          "min_ms": 1.9338970005264855,
+          "max_ms": 3.7288870007614605,
+          "samples": 100
+        },
+        "CPU_to_GPU": {
+          "mean_ms": 0.7429723599670979,
+          "median_ms": 0.7348439999077527,
+          "p95_ms": 0.8017181999093737,
+          "min_ms": 0.6824649999543908,
+          "max_ms": 0.9247499992852681,
+          "samples": 100
+        },
+        "FP16_Normalize": {
+          "mean_ms": 0.14124072996310133,
+          "median_ms": 0.13837000051353243,
+          "p95_ms": 0.15818284978195152,
+          "min_ms": 0.13324700012162793,
+          "max_ms": 0.1753230008034734,
+          "samples": 100
+        },
+        "Total": {
+          "mean_ms": 4.7608889199727855,
+          "median_ms": 4.667972000333975,
+          "p95_ms": 5.162742149286714,
+          "min_ms": 4.41654699989158,
+          "max_ms": 7.311479999771109,
+          "samples": 100
+        }
+      }
+    },
+    "TRT_1280": {
+      "engine": "/kaggle/working/engine_1280/model_1280.engine",
+      "imgsz": 1280,
+      "pipeline": {
+        "Capture": {
+          "mean_ms": 1.0775637800331122,
+          "median_ms": 1.064371999746072,
+          "p95_ms": 1.2147015003847628,
+          "min_ms": 0.8183919999282807,
+          "max_ms": 3.464870000243536,
+          "samples": 300
+        },
+        "ROI": {
+          "mean_ms": 0.011179663300329898,
+          "median_ms": 0.010073499652207829,
+          "p95_ms": 0.014112850067249386,
+          "min_ms": 0.008108000656648073,
+          "max_ms": 0.062262000028567854,
+          "samples": 300
+        },
+        "YOLO": {
+          "mean_ms": 15.218869166683362,
+          "median_ms": 15.164973500304768,
+          "p95_ms": 16.39982059959948,
+          "min_ms": 14.006495000103314,
+          "max_ms": 18.20960999975796,
+          "samples": 300
+        },
+        "Coordinate Mapping": {
+          "mean_ms": 0.0016291199820746745,
+          "median_ms": 0.0022460003492597025,
+          "p95_ms": 0.0029590501071652398,
+          "min_ms": 0.0003909999577444978,
+          "max_ms": 0.011125000128231477,
+          "samples": 300
+        },
+        "Tracking": {
+          "mean_ms": 0.012302146678848658,
+          "median_ms": 0.014927999927749624,
+          "p95_ms": 0.01992409997910727,
+          "min_ms": 0.004787000762007665,
+          "max_ms": 0.04168499981460627,
+          "samples": 300
+        },
+        "Rendering": {
+          "mean_ms": 1.0304249233468,
+          "median_ms": 1.0345989999223093,
+          "p95_ms": 1.112300650038378,
+          "min_ms": 0.8992339999167598,
+          "max_ms": 1.34627600073145,
+          "samples": 300
+        },
+        "Total": {
+          "mean_ms": 17.351968800024526,
+          "median_ms": 17.278510000323877,
+          "p95_ms": 18.662131000428417,
+          "min_ms": 15.855531999477535,
+          "max_ms": 20.477948999541695,
+          "samples": 300
+        },
+        "pipeline_fps_estimate": 57.630347975186915,
+        "frames_measured": 300,
+        "note": "Sequential pipeline profiling with GPU synchronization. Total includes capture, ROI, inference, tracking and rendering. This FPS estimate is not the same as a separate end-to-end benchmark."
+      },
+      "internal": {
+        "preprocess": {
+          "mean_ms": 4.3867112499629,
+          "median_ms": 4.362287500043749,
+          "p95_ms": 4.721771299864486,
+          "min_ms": 3.957416000048397,
+          "max_ms": 4.890303000138374,
+          "samples": 100
+        },
+        "inference": {
+          "mean_ms": 8.522203669999726,
+          "median_ms": 8.520336999936262,
+          "p95_ms": 8.793263199822832,
+          "min_ms": 8.274132999758876,
+          "max_ms": 9.015097000883543,
+          "samples": 100
+        },
+        "postprocess": {
+          "mean_ms": 0.5183754300105647,
+          "median_ms": 0.48862350013223477,
+          "p95_ms": 0.6764542501059623,
+          "min_ms": 0.4172039998593391,
+          "max_ms": 0.9238809998350916,
+          "samples": 100
+        }
+      },
+      "preprocessing": {
+        "LetterBox": {
+          "mean_ms": 2.575386470034573,
+          "median_ms": 2.5652895001258003,
+          "p95_ms": 2.722064950512504,
+          "min_ms": 2.351543000258971,
+          "max_ms": 3.6706380005853134,
+          "samples": 100
+        },
+        "BGR_RGB_HWC_CHW": {
+          "mean_ms": 3.7013022000064666,
+          "median_ms": 3.7090939995323424,
+          "p95_ms": 3.8062251996962004,
+          "min_ms": 3.511982999953034,
+          "max_ms": 3.967982000176562,
+          "samples": 100
+        },
+        "CPU_to_GPU": {
+          "mean_ms": 1.1710198100354319,
+          "median_ms": 1.1605489999055862,
+          "p95_ms": 1.2376439499803382,
+          "min_ms": 1.1123759995825822,
+          "max_ms": 1.360856000246713,
+          "samples": 100
+        },
+        "FP16_Normalize": {
+          "mean_ms": 0.2154824200351868,
+          "median_ms": 0.2133090001734672,
+          "p95_ms": 0.23382514982586144,
+          "min_ms": 0.20838899945374578,
+          "max_ms": 0.25408999954379397,
+          "samples": 100
+        },
+        "Total": {
+          "mean_ms": 7.663190900111658,
+          "median_ms": 7.661616000405047,
+          "p95_ms": 7.913337250147379,
+          "min_ms": 7.302281999727711,
+          "max_ms": 8.697571000084281,
+          "samples": 100
+        }
+      }
+    }
+  }
+}

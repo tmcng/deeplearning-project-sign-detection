@@ -1,0 +1,21 @@
+# Minimal MediaMTX configuration for local/Kaggle RTSP simulation (TCP only).
+# Do not commit MediaMTX binaries to the repository.
+
+logLevel: info
+logDestinations: [stdout]
+
+rtsp: yes
+rtspAddress: :8554
+protocols: [tcp]
+
+# Disable unused protocols to keep the simulation surface minimal
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+
+paths:
+  live/traffic:
+    source: publisher
+  live/latency:
+    source: publisher

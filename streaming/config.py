@@ -53,7 +53,7 @@ class PipelineConfig:
     """Runtime configuration for streaming video inference."""
     model_type: str  # 'faster-rcnn', 'yolo', 'onnx'
     weights_path: Path
-    output_dir: Path
+    output_dir: Optional[Path] = None
     config_path: Optional[Path] = None
     source: str = "rtsp://localhost:8554/live/traffic"
     device: str = "cpu"
@@ -69,3 +69,4 @@ class PipelineConfig:
     use_compile: bool = False
     roi: Optional[Tuple[float, float, float, float]] = None
     imgsz: int = 1280
+    latest_frame: bool = False

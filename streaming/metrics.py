@@ -13,21 +13,23 @@ from streaming.config import FrameMetrics
 class MetricsCollector:
     """Collects per-frame performance timings and computes statistical summaries."""
 
-    def __init__(self, output_dir: Path, warmup_frames: int):
+    def __init__(self, output_dir: Optional[Path], warmup_frames: int):
         self.output_dir = output_dir
         self.warmup_frames = warmup_frames
         self.records: List[FrameMetrics] = []
-        
-        self.csv_path = output_dir / "timings.csv"
-        self.jsonl_path = output_dir / "detections.jsonl"
-        self.summary_path = output_dir / "summary.json"
+
+        self.csv_path = output_dir / "timings.csv" if output_dir else None
+        self.jsonl_path = output_dir / "detections.jsonl" if output_dir else None
+        self.summary_path = output_dir / "summary.json" if output_dir else None
 
         self._csv_file = None
         self._csv_writer = None
         self._jsonl_file = None
 
     def start(self) -> None:
-        """Open file handles for persistent telemetry streaming."""
+        """Open file handles for persistent telemetry streaming when output_dir is set."""
+        if self.output_dir is None:
+            return
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self._csv_file = self.csv_path.open("w", newline="", encoding="utf-8")
         self._csv_writer = csv.DictWriter(
@@ -90,5 +92,6 @@ class MetricsCollector:
                 summary[f"{kind}_fps"] = None
                 summary[f"{kind}_latency_ms"] = None
 
-        self.summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+        if self.summary_path is not None:
+            self.summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
         return summary

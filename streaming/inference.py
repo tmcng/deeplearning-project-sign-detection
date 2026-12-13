@@ -38,8 +38,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="Maximum frames to process (including warmup)")
     p.add_argument("--warmup", type=int, default=10,
                    help="Warmup frame count excluded from statistical benchmark")
-    p.add_argument("--output-dir", type=Path, required=True,
-                   help="Output directory (must be empty or newly created to preserve audit trails)")
+    p.add_argument("--output-dir", type=Path, default=None,
+                   help="Optional output directory (must be empty or newly created); omit to skip saving files")
     p.add_argument("--headless", action="store_true",
                    help="Disable OpenCV GUI window rendering")
     p.add_argument("--save-video", action="store_true",
@@ -58,6 +58,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
                    help="Normalized ROI coordinates [0.0 - 1.0]: x1 y1 x2 y2")
     p.add_argument("--roi-preset", choices=["none", "right", "hood-cut"], default="right",
                    help="Preset ROI: 'right' (x:0.35->1.0, y:0.0->0.75), 'hood-cut' (x:0.0->1.0, y:0.0->0.75). Default: 'right'")
+    p.add_argument("--latest-frame", action="store_true",
+                   help="Continuously read frames in a background thread and keep only the latest frame (drops stale buffered frames)")
     return p
 
 
@@ -81,7 +83,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     if min(args.threads, args.imgsz, args.read_timeout_ms) <= 0:
         parser.error("threads, imgsz and read-timeout-ms must be positive")
 
-    if args.output_dir.exists() and any(args.output_dir.iterdir()):
+    if args.save_video and args.output_dir is None:
+        parser.error("--save-video requires --output-dir")
+
+    if args.output_dir is not None and args.output_dir.exists() and any(args.output_dir.iterdir()):
         parser.error("output-dir must be new or empty to preserve earlier evidence")
 
     # Resolve ROI
@@ -111,7 +116,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         use_fp16=args.fp16,
         use_compile=args.compile,
         roi=roi_coords,
-        imgsz=args.imgsz
+        imgsz=args.imgsz,
+        latest_frame=args.latest_frame,
     )
 
     pipeline = StreamingInferencePipeline(config)

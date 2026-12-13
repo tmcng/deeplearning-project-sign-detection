@@ -240,8 +240,9 @@ data/DashCam/
 *.onnx
 *.engine
 
-# Local artifacts and demo runs, logging (kept locally, not tracked in git)
-artifacts/
+# Local artifacts (.zip only) and demo runs, logging (kept locally, not tracked in git)
+artifacts/**/*.zip
+artifacts/*.zip
 run_*/
 kaggle_run_*/
 demo_*/
