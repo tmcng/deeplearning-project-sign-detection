@@ -1,0 +1,9 @@
+{
+  "experiment": "RTSP_FFmpeg_MediaMTX_TensorRT960",
+  "model": "YOLOv8s TensorRT FP16 960",
+  "source_fps": 30,
+  "frames": 300,
+  "measured_frames": 290,
+  "infer_fps": 84.68327143152224,
+  "pipeline_fps": 31.62060043592652
+}
